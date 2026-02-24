@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>get started | flux-ghost</title>
+    </head>
+    <body>
+        <div class="content">
+
+        </div>
+        <script>
+            const content = document.querySelector(".content");
+            const md = `# get started
+            ## what are the "benefits" of using flux-ghost?
+            - easy bot making, no coding knowledge required
+            - 24/7 bot hosting
+            - completely free
+            ## how do i get started?
+            1. go to fluxer.app
+            2. sign into your account
+            3. go to settings -> Developer -> Applications
+            4. click "Create Application"
+            5. under "Bot Token", click "Regenerate" (this may ask you to login again)
+            6. copy the bot token
+            7. go to the bot making page
+            8. follow the instructions
+            
+            [Make a bot](/botmaking)`;
+            
+            function parseMarkdown(text) {
+                let html = text
+                    .replace(/^\s*# (.*$)/gim, '<h1>$1</h1>')
+                    .replace(/^\s*## (.*$)/gim, '<h2>$1</h2>')
+                    .replace(/^\s*### (.*$)/gim, '<h3>$1</h3>');
+                
+                const lines = html.split('\n');
+                let result = [];
+                let inList = false;
+                let inListType = null;
+                
+                for (let line of lines) {
+                    const trimmed = line.trim();
+                    
+                    if (/^\d+\./.test(trimmed)) {
+                        if (!inList) {
+                            result.push('<ol>');
+                            inList = true;
+                            inListType = 'ordered';
+                        }
+                        result.push('<li>' + trimmed.replace(/^\d+\.\s*/, '') + '</li>');
+                    } else if (/^-/.test(trimmed)) {
+                        if (!inList) {
+                            result.push('<ul>');
+                            inList = true;
+                            inListType = 'unordered';
+                        }
+                        result.push('<li>' + trimmed.replace(/^-\s*/, '') + '</li>');
+                    } else {
+                        if (inList) {
+                            result.push(inListType === 'ordered' ? '</ol>' : '</ul>');
+                            inList = false;
+                            inListType = null;
+                        }
+                        if (trimmed) {
+                            result.push(line);
+                        }
+                    }
+                }
+                
+                if (inList) {
+                    result.push(inListType === 'ordered' ? '</ol>' : '</ul>');
+                }
+                
+                html = result.join('\n');
+                
+                return html
+                    .replace(/\*\*(.*)\*\*/gim, '<strong>$1</strong>')
+                    .replace(/\*(.*)\*/gim, '<em>$1</em>')
+                    .replace(/\[([^\]]+)\]\(([^)]+)\)/gim, '<a href="$2">$1</a>')
+                    .replace(/\n\n/gim, '</p><p>')
+                    .replace(/^\s*(.*)/gim, '<p>$1</p>')
+                    .replace(/<p><\/p>/gim, '')
+                    .replace(/<p>(<h[1-6]>.*<\/h[1-6]>)<\/p>/gim, '$1')
+                    .replace(/<p>(<ul>.*<\/ul>)<\/p>/gim, '$1')
+                    .replace(/<p>(<ol>.*<\/ol>)<\/p>/gim, '$1');
+            }
+            
+            content.innerHTML = parseMarkdown(md);
+        </script>
+    </body>
+</html>
